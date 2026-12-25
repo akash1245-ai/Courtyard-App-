@@ -387,7 +387,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-faint);
+  color: var(--color-muted);
 }
 
 .demoDivider::before,
@@ -525,11 +525,9 @@
 
 @keyframes cardRise {
   from {
-    opacity: 0;
     transform: translateY(12px) scale(0.985);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
