@@ -1,0 +1,53 @@
+{
+  "name": "courtyard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Courtyard — Smart Society Management (monorepo)",
+  "packageManager": "pnpm@12.24.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"pnpm --filter @courtyard/api dev\" \"pnpm --filter @courtyard/web dev\"",
+    "dev:api": "pnpm --filter @courtyard/api dev",
+    "dev:web": "pnpm --filter @courtyard/web dev",
+    "db:migrate": "tsx packages/db/src/migrate-cli.ts",
+    "db:seed": "tsx packages/db/src/seed-cli.ts",
+    "db:reset": "tsx packages/db/src/reset-cli.ts",
+    "db:smoke": "tsx packages/db/src/smoke-cli.ts",
+    "job": "pnpm --filter @courtyard/api job",
+    "cli": "pnpm --filter @courtyard/api cli",
+    "contracts:generate": "openapi-typescript blueprint/openapi.yaml -o packages/contracts/src/api.ts",
+    "contracts:check": "openapi-typescript blueprint/openapi.yaml -o packages/contracts/src/api.check.ts && diff -q packages/contracts/src/api.ts packages/contracts/src/api.check.ts && rm packages/contracts/src/api.check.ts",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tests.json --noEmit",
+    "test": "vitest run --config vitest.config.ts && pnpm --filter @courtyard/web test",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:a11y": "playwright test --grep @a11y",
+    "build": "pnpm -r build",
+    "start:api": "pnpm --filter @courtyard/api start",
+    "start:web": "pnpm --filter @courtyard/web preview"
+  },
+  "devDependencies": {
+    "@courtyard/contracts": "workspace:*",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "7.2.1",
+    "concurrently": "10.1.0",
+    "dotenv": "18.0.10",
+    "esbuild": "0.28.2",
+    "openapi-typescript": "7.13.0",
+    "pg": "8.23.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

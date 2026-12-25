@@ -1,0 +1,112 @@
+:root {
+  /* Canvas & surfaces */
+  --color-canvas: #f6f5ee;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafaf6;
+  --color-surface-raised: #ffffff;
+
+  /* Ink */
+  --color-ink: #153b34;
+  --color-muted: #506660;
+  --color-faint: #7c8f87;
+
+  /* Primary */
+  --color-primary: #105749;
+  --color-primary-hover: #0d4a3e;
+  --color-primary-active: #0a3d33;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e1f4e8;
+
+  /* Decorative line vs control border */
+  --color-line: #dfe4dc;
+  --color-line-strong: #c9d4cc;
+  --color-control-border: #7c8f87;
+  --color-control-border-hover: #506660;
+
+  /* Status tones: [fg on bg] pairs meet 4.5:1 */
+  --color-pending-bg: #ffedc6;
+  --color-pending-fg: #7d450a;
+  --color-success-bg: #e1f4e8;
+  --color-success-fg: #22543e;
+  --color-danger-bg: #fce9ee;
+  --color-danger-fg: #932436;
+  --color-danger-hover: #7a1e2d;
+  --color-info-bg: #e3edf7;
+  --color-info-fg: #1f4e79;
+  --color-neutral-bg: #eef0ea;
+  --color-neutral-fg: #506660;
+
+  /* Focus */
+  --color-focus-ring: #105749;
+  --focus-ring-width: 3px;
+
+  /* Hero (dark panel on dashboards / login) */
+  --color-hero-bg: #103f37;
+  --color-hero-bg-deep: #0b2f29;
+  --color-hero-ink: #ffffff;
+  --color-hero-muted: #c2ebd7;
+  --color-hero-accent: #f9ce80;
+  --gradient-hero: radial-gradient(circle at 88% 18%, rgb(249 206 128 / 0.16), transparent 46%),
+    radial-gradient(circle at 12% 88%, rgb(61 153 128 / 0.22), transparent 52%),
+    linear-gradient(145deg, #134a40 0%, #0f3b34 55%, #0a2924 100%);
+
+  /* Spacing scale: 4/8/12/16/24/32/48 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-control: 10px;
+  --radius-section: 18px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --text-base: 1rem; /* 16px */
+  --line-base: 1.5rem; /* 24px */
+  --text-label: 0.875rem; /* 14px */
+  --line-label: 1.25rem; /* 20px */
+  --text-heading: 1.375rem; /* 22px */
+  --line-heading: 1.75rem; /* 28px */
+  --text-small: 0.8125rem; /* 13px */
+
+  /* Sizing */
+  --control-height: 48px;
+  --icon-size: 24px;
+  --sidebar-width: 224px;
+  --content-max: 1200px;
+  --gutter: var(--space-4);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgb(15 52 46 / 0.04), 0 4px 16px -4px rgb(15 52 46 / 0.06);
+  --shadow-raised: 0 10px 28px -6px rgb(15 52 46 / 0.14), 0 2px 6px rgb(15 52 46 / 0.06);
+  --shadow-dialog: 0 20px 56px -12px rgb(11 47 41 / 0.28), 0 4px 12px rgb(11 47 41 / 0.08);
+  --shadow-hero: 0 18px 42px -14px rgb(11 47 41 / 0.34), 0 4px 12px rgb(11 47 41 / 0.12);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

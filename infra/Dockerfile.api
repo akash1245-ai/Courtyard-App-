@@ -1,0 +1,32 @@
+FROM node:24-bookworm-slim AS workspace
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/db/package.json ./packages/db/
+RUN corepack enable
+
+FROM workspace AS build
+RUN pnpm install --frozen-lockfile
+COPY tsconfig.base.json ./
+COPY apps/api/tsconfig.json ./apps/api/
+COPY apps/api/src/ ./apps/api/src/
+COPY packages/contracts/src/ ./packages/contracts/src/
+COPY packages/db/src/ ./packages/db/src/
+COPY infra/build-api.mjs ./infra/
+RUN pnpm --filter @courtyard/api build
+
+FROM workspace AS production-deps
+RUN pnpm --filter @courtyard/api... install --prod --frozen-lockfile
+
+FROM node:24-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=production-deps /app/ ./
+COPY --chown=node:node --from=build /app/apps/api/dist/ ./apps/api/dist/
+COPY --chown=node:node --from=build /app/packages/db/dist/ ./packages/db/dist/
+COPY --chown=node:node packages/db/migrations/ ./packages/db/migrations/
+USER node
+EXPOSE 3000
+CMD ["node", "apps/api/dist/server.mjs"]

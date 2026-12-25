@@ -1,0 +1,22 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/db/package.json ./packages/db/
+RUN corepack enable && pnpm --filter @courtyard/web... install --frozen-lockfile
+COPY tsconfig.base.json ./
+COPY apps/web/index.html apps/web/tsconfig.json apps/web/vite.config.ts ./apps/web/
+COPY apps/web/src/ ./apps/web/src/
+COPY packages/contracts/src/ ./packages/contracts/src/
+RUN pnpm --filter @courtyard/web build
+
+FROM nginx:1.30-alpine
+ENV API_UPSTREAM=http://api:3000 \
+    NGINX_ENVSUBST_FILTER=^API_UPSTREAM$
+COPY infra/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/apps/web/dist/ /usr/share/nginx/html/
+EXPOSE 8080
+HEALTHCHECK --interval=5s --timeout=3s --retries=20 \
+    CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]

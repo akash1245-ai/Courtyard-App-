@@ -1,0 +1,64 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-fg);
+  border-radius: var(--radius-section);
+  color: var(--color-danger-fg);
+  animation: panelEnter var(--duration-base) var(--ease-spring);
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.message {
+  font-weight: 600;
+  font-size: var(--text-base);
+  line-height: var(--line-base);
+}
+
+.meta {
+  font-size: var(--text-label);
+  line-height: var(--line-label);
+  color: var(--color-danger-fg);
+  opacity: 0.85;
+}
+
+.requestId {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--text-small);
+  word-break: break-all;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}

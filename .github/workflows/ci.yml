@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_ENV: test
+  DEMO_SEED: "true"
+  DATABASE_URL: postgres://courtyard:courtyard@localhost:5432/courtyard
+  TEST_DATABASE_URL: postgres://courtyard:courtyard@localhost:5432/courtyard_test
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm contracts:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: courtyard
+          POSTGRES_PASSWORD: courtyard
+          POSTGRES_DB: courtyard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U courtyard -d courtyard"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create disposable test database
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          PGPASSWORD=courtyard psql -h 127.0.0.1 -U courtyard -d courtyard -v ON_ERROR_STOP=1 -c 'CREATE DATABASE courtyard_test OWNER courtyard;'
+      - name: Migrate twice and seed twice on test database
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: |
+          pnpm db:migrate
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm db:seed
+      - run: pnpm db:smoke
+      - run: pnpm test:integration
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: courtyard
+          POSTGRES_PASSWORD: courtyard
+          POSTGRES_DB: courtyard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U courtyard -d courtyard"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create and seed disposable test database
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          PGPASSWORD=courtyard psql -h 127.0.0.1 -U courtyard -d courtyard -v ON_ERROR_STOP=1 -c 'CREATE DATABASE courtyard_test OWNER courtyard;'
+          pnpm db:migrate
+          pnpm db:seed
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run Playwright E2E against loopback API and Vite
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+          APP_ORIGIN: http://127.0.0.1:5173
+          API_PROXY_TARGET: http://127.0.0.1:3000
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:5173
+          PORT: "3000"
+        run: |
+          pnpm --filter @courtyard/api start > /tmp/courtyard-api.log 2>&1 &
+          api_pid=$!
+          pnpm --filter @courtyard/web dev > /tmp/courtyard-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/health/ready >/dev/null && curl -fsS http://127.0.0.1:5173/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/health/ready >/dev/null
+          curl -fsS http://127.0.0.1:5173/ >/dev/null
+          pnpm test:e2e --project=chromium
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high

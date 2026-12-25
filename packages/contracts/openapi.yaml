@@ -1,0 +1,1891 @@
+openapi: 3.0.3
+info:
+  title: Courtyard
+  version: 1.0.0
+servers:
+- url: /api/v1
+security:
+- session: []
+components:
+  schemas:
+    Role:
+      type: string
+      enum:
+      - admin
+      - resident
+      - security
+    VisitState:
+      type: string
+      enum:
+      - pending
+      - approved
+      - rejected
+      - expired
+      - inside
+      - exited
+    Category:
+      type: string
+      enum:
+      - plumbing
+      - electrical
+      - security
+      - housekeeping
+      - maintenance
+    Priority:
+      type: string
+      enum:
+      - low
+      - normal
+      - high
+      - urgent
+    State:
+      type: string
+      enum:
+      - open
+      - assigned
+      - in_progress
+      - resolved
+      - closed
+    Topic:
+      type: string
+      enum:
+      - general
+      - maintenance
+      - events
+      - emergency
+    Problem:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+          format: uuid
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/Field'
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - requestId
+    Field:
+      type: object
+      properties:
+        path:
+          type: string
+        message:
+          type: string
+      additionalProperties: false
+      required:
+      - path
+      - message
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        flatId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+        version:
+          type: integer
+        email:
+          type: string
+          format: email
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - role
+      - active
+      - version
+      - email
+    Session:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        csrf:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - user
+      - csrf
+      - expiresAt
+    Society:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        timezone:
+          type: string
+        version:
+          type: integer
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - address
+      - timezone
+      - version
+    Block:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+    Flat:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        blockId:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+      - id
+      - label
+      - blockId
+    Staff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        trade:
+          type: string
+        active:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - trade
+      - active
+    File:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+        mime:
+          type: string
+        size:
+          type: integer
+      additionalProperties: false
+      required:
+      - id
+      - filename
+      - mime
+      - size
+    Visit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        flatId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+          - invite
+          - walk_in
+        status:
+          $ref: '#/components/schemas/VisitState'
+        expectedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+        enteredAt:
+          type: string
+          format: date-time
+        exitedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        visitorName:
+          type: string
+        mobile:
+          type: string
+        purpose:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - flatId
+      - source
+      - status
+      - expectedAt
+      - expiresAt
+      - createdAt
+      - version
+      - visitorName
+      - mobile
+      - purpose
+    Update:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        body:
+          type: string
+        actorName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - body
+      - actorName
+      - createdAt
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        flatId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/State'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        staffId:
+          type: string
+          format: uuid
+        assignee:
+          type: string
+        resolution:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/File'
+        updates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Update'
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - flatId
+      - authorId
+      - status
+      - priority
+      - version
+      - createdAt
+      - updatedAt
+      - files
+      - updates
+      - category
+      - description
+    Notice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/File'
+        read:
+          type: boolean
+        title:
+          type: string
+        body:
+          type: string
+        category:
+          $ref: '#/components/schemas/Topic'
+        audience:
+          type: string
+          enum:
+          - all
+          - blocks
+        blockIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      additionalProperties: false
+      required:
+      - id
+      - createdAt
+      - version
+      - files
+      - title
+      - body
+      - category
+      - audience
+      - blockIds
+    BlockPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Block'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    FlatPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Flat'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    StaffPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Staff'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    UserPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    VisitPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Visit'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    ComplaintPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Complaint'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    NoticePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notice'
+        nextCursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sid
+paths:
+  /login:
+    post:
+      operationId: postLogin
+      summary: Public — POST /login
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+              additionalProperties: false
+              required:
+              - email
+              - password
+      security: []
+  /me:
+    get:
+      operationId: getMe
+      summary: All roles — GET /me
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /logout:
+    post:
+      operationId: postLogout
+      summary: All roles — POST /logout
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /society:
+    get:
+      operationId: getSociety
+      summary: All roles — GET /society
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Society'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: patchSociety
+      summary: Admin — PATCH /society
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Society'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                name:
+                  type: string
+                address:
+                  type: string
+              additionalProperties: false
+              required:
+              - version
+              - name
+              - address
+  /blocks:
+    get:
+      operationId: getBlocks
+      summary: All roles — GET /blocks
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockPage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postBlocks
+      summary: Admin — POST /blocks
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Block'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              additionalProperties: false
+              required:
+              - name
+  /flats:
+    get:
+      operationId: getFlats
+      summary: All roles — GET /flats
+      parameters:
+      - name: blockId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlatPage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postFlats
+      summary: Admin — POST /flats
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flat'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                blockId:
+                  type: string
+                  format: uuid
+                label:
+                  type: string
+              additionalProperties: false
+              required:
+              - blockId
+              - label
+  /staff:
+    get:
+      operationId: getStaff
+      summary: Admin — GET /staff
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffPage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postStaff
+      summary: Admin — POST /staff
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                trade:
+                  type: string
+              additionalProperties: false
+              required:
+              - name
+              - trade
+  /residents:
+    get:
+      operationId: getResidents
+      summary: Admin — GET /residents
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postResidents
+      summary: Admin — POST /residents
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                flatId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+              required:
+              - name
+              - email
+              - password
+              - flatId
+  /residents/{id}:
+    patch:
+      operationId: patchResidentsId
+      summary: Admin — PATCH /residents/{id}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                name:
+                  type: string
+                flatId:
+                  type: string
+                  format: uuid
+                active:
+                  type: boolean
+              additionalProperties: false
+              required:
+              - version
+              - name
+              - flatId
+              - active
+  /visits:
+    get:
+      operationId: getVisits
+      summary: All roles — GET /visits
+      parameters:
+      - name: flatId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/VisitState'
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitPage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /visits/{id}:
+    get:
+      operationId: getVisitsId
+      summary: All roles — GET /visits/{id}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /visits/invites:
+    post:
+      operationId: postVisitsInvites
+      summary: Resident — POST /visits/invites
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                visitorName:
+                  type: string
+                mobile:
+                  type: string
+                purpose:
+                  type: string
+                expectedAt:
+                  type: string
+                  format: date-time
+              additionalProperties: false
+              required:
+              - visitorName
+              - mobile
+              - purpose
+              - expectedAt
+  /visits/walk-ins:
+    post:
+      operationId: postVisitsWalkIns
+      summary: Security — POST /visits/walk-ins
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                visitorName:
+                  type: string
+                mobile:
+                  type: string
+                purpose:
+                  type: string
+                flatId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+              required:
+              - visitorName
+              - mobile
+              - purpose
+              - flatId
+  /visits/{id}/approve:
+    post:
+      operationId: postVisitsIdApprove
+      summary: Resident — POST /visits/{id}/approve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              additionalProperties: false
+              required:
+              - version
+  /visits/{id}/reject:
+    post:
+      operationId: postVisitsIdReject
+      summary: Resident — POST /visits/{id}/reject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              additionalProperties: false
+              required:
+              - version
+  /visits/{id}/enter:
+    post:
+      operationId: postVisitsIdEnter
+      summary: Security — POST /visits/{id}/enter
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              additionalProperties: false
+              required:
+              - version
+  /visits/{id}/exit:
+    post:
+      operationId: postVisitsIdExit
+      summary: Security — POST /visits/{id}/exit
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              additionalProperties: false
+              required:
+              - version
+  /complaints:
+    get:
+      operationId: getComplaints
+      summary: Admin or resident — GET /complaints
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Category'
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/State'
+      - name: priority
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Priority'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintPage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postComplaints
+      summary: Resident — POST /complaints
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                category:
+                  $ref: '#/components/schemas/Category'
+                description:
+                  type: string
+                image:
+                  type: string
+                  format: binary
+              additionalProperties: false
+              required:
+              - category
+              - description
+  /complaints/{id}:
+    get:
+      operationId: getComplaintsId
+      summary: Admin or resident — GET /complaints/{id}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /complaints/{id}/assign:
+    post:
+      operationId: postComplaintsIdAssign
+      summary: Admin — POST /complaints/{id}/assign
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                staffId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+              required:
+              - version
+              - staffId
+  /complaints/{id}/priority:
+    post:
+      operationId: postComplaintsIdPriority
+      summary: Admin — POST /complaints/{id}/priority
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                priority:
+                  $ref: '#/components/schemas/Priority'
+              additionalProperties: false
+              required:
+              - version
+              - priority
+  /complaints/{id}/status:
+    post:
+      operationId: postComplaintsIdStatus
+      summary: Admin — POST /complaints/{id}/status
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                status:
+                  type: string
+                  enum:
+                  - in_progress
+                  - resolved
+                  - closed
+                resolution:
+                  type: string
+              additionalProperties: false
+              required:
+              - version
+              - status
+  /complaints/{id}/comments:
+    post:
+      operationId: postComplaintsIdComments
+      summary: Admin or resident — POST /complaints/{id}/comments
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                body:
+                  type: string
+                kind:
+                  type: string
+                  enum:
+                  - comment
+                  - feedback
+              additionalProperties: false
+              required:
+              - version
+              - body
+              - kind
+  /notices:
+    get:
+      operationId: getNotices
+      summary: Admin or resident — GET /notices
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Topic'
+      - name: published
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: unread
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePage'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postNotices
+      summary: Admin — POST /notices
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                category:
+                  $ref: '#/components/schemas/Topic'
+                audience:
+                  type: string
+                  enum:
+                  - all
+                  - blocks
+                blockIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+              additionalProperties: false
+              required:
+              - title
+              - body
+              - category
+              - audience
+  /notices/{id}:
+    get:
+      operationId: getNoticesId
+      summary: Admin or resident — GET /notices/{id}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: putNoticesId
+      summary: Admin — PUT /notices/{id}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                category:
+                  $ref: '#/components/schemas/Topic'
+                audience:
+                  type: string
+                  enum:
+                  - all
+                  - blocks
+                blockIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                version:
+                  type: integer
+                keepFileIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+              additionalProperties: false
+              required:
+              - title
+              - body
+              - category
+              - audience
+              - version
+  /notices/{id}/publish:
+    post:
+      operationId: postNoticesIdPublish
+      summary: Admin — POST /notices/{id}/publish
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              additionalProperties: false
+              required:
+              - version
+  /notices/{id}/read:
+    put:
+      operationId: putNoticesIdRead
+      summary: Resident — PUT /notices/{id}/read
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              additionalProperties: false
+              required:
+              - version
+  /files/{id}:
+    get:
+      operationId: getFilesId
+      summary: Admin or resident — GET /files/{id}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: Error per policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'

@@ -1,0 +1,29 @@
+{
+  "name": "@courtyard/db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./seed": "./src/seed.ts",
+    "./factories": "./src/factories.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node -e \"console.log('db: source package, migrations live in migrations/')\""
+  },
+  "dependencies": {
+    "argon2": "0.45.3",
+    "node-pg-migrate": "9.0.1",
+    "pdf-lib": "1.17.1",
+    "pg": "8.23.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,14 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  argon2: true
+  sharp: true
+  esbuild: true
+  "@biomejs/biome": true
+
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.0.25"
+  - "@vitejs/plugin-react@6.4.0"
+  - lucide-react@1.95.0

@@ -1,0 +1,255 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  font-size: var(--text-heading);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.filterGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 180px;
+}
+
+.filterLabel {
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-2);
+}
+
+.lastRefreshed {
+  font-size: var(--text-label);
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .detailGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.detailLabel {
+  font-size: var(--text-label);
+  color: var(--color-muted);
+}
+
+.detailValue {
+  font-size: var(--text-base);
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.titleCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.titleText {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.badgeRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.body {
+  white-space: pre-line;
+  color: var(--color-ink);
+  line-height: var(--line-base);
+}
+
+.counter {
+  font-size: var(--text-label);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.fieldset {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-section);
+  padding: var(--space-4);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.legend {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-ink);
+  padding: 0 var(--space-1);
+}
+
+.radioRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.radioOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-size: var(--text-base);
+  color: var(--color-ink);
+}
+
+.blockGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-2);
+}
+
+.blockOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--text-base);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-press);
+}
+
+.blockOption:hover {
+  border-color: var(--color-control-border-hover);
+  background: var(--color-canvas);
+}
+
+.blockOption:active {
+  transform: scale(0.98);
+}
+
+.attachmentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.attachmentItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.fileMeta {
+  font-size: var(--text-label);
+  color: var(--color-muted);
+}
+
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-section);
+  background: var(--color-canvas);
+}
+
+.previewTitle {
+  font-size: var(--text-heading);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.previewBody {
+  white-space: pre-line;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.editLink {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.editLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 639px) {
+  .form {
+    max-width: none;
+  }
+  .filterGrid {
+    flex-direction: column;
+  }
+  .filterField {
+    min-width: 0;
+    width: 100%;
+  }
+}

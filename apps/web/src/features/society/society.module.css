@@ -1,0 +1,211 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-heading);
+  line-height: var(--line-heading);
+  font-weight: 600;
+}
+
+.sectionDescription {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-label);
+  line-height: var(--line-label);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 480px;
+}
+
+.formRow {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.formRow > * {
+  flex: 1;
+  min-width: 200px;
+}
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.inlineFormField {
+  flex: 1;
+  min-width: 160px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.listItem:hover {
+  border-color: var(--color-line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.listItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.listItemName {
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-base);
+}
+
+.listItemMeta {
+  color: var(--color-muted);
+  font-size: var(--text-label);
+}
+
+.listItemActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.residentCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.residentCard:hover {
+  border-color: var(--color-control-border);
+  box-shadow: var(--shadow-card);
+}
+
+.residentCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.residentCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.residentCardName {
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-base);
+  margin: 0;
+}
+
+.residentCardMeta {
+  color: var(--color-muted);
+  font-size: var(--text-label);
+  margin: 0;
+}
+
+.residentCardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.residentEditPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.noticeStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-2);
+}
+
+.emptyHint {
+  color: var(--color-muted);
+  font-size: var(--text-label);
+  padding: var(--space-2) 0;
+}
+
+@media (max-width: 639px) {
+  .formRow {
+    flex-direction: column;
+  }
+  .formRow > * {
+    min-width: 0;
+  }
+  .inlineForm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .inlineFormField {
+    min-width: 0;
+    width: 100%;
+  }
+  .listItem {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .listItemActions {
+    width: 100%;
+  }
+}
