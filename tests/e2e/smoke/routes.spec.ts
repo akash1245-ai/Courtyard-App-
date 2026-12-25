@@ -17,7 +17,11 @@ function trackPageErrors(page: Page): string[] {
 test("admin can open notices, settings and directory without runtime errors", async ({ page }) => {
   const errors = trackPageErrors(page);
   await signIn(page, SEED.users.admin.email);
-  await expect(page.getByRole("link", { name: "Directory", exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Primary", exact: true })
+      .getByRole("link", { name: "Directory", exact: true }),
+  ).toBeVisible();
 
   await page.goto("/notices");
   await expect(page.getByRole("heading", { name: "Notices", level: 1 })).toBeVisible();
